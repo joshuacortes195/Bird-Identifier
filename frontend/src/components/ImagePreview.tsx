@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { UploadIcon } from "../icons";
+import { ProgressButton } from "../ui";
 
 interface ImagePreviewProps {
   previewUrl: string;
@@ -6,6 +8,8 @@ interface ImagePreviewProps {
   sizeLabel: string;
   downscaled: boolean;
   onReset: () => void;
+  // true while the model is running on this photo
+  busy?: boolean;
 }
 
 export function ImagePreview({
@@ -14,7 +18,14 @@ export function ImagePreview({
   sizeLabel,
   downscaled,
   onReset,
+  busy = false,
 }: ImagePreviewProps) {
+  // the kit only starts the fill on a change, so this waits one paint before it follows busy
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    setArmed(true);
+  }, []);
+
   return (
     <div className="rounded-2xl border border-border bg-surface p-3 shadow-[var(--shadow)]">
       <div className="overflow-hidden rounded-xl bg-black">
@@ -31,14 +42,19 @@ export function ImagePreview({
           {downscaled && " · downscaled for upload"}
         </p>
 
-        <button
+        {/* fills while the model runs on this photo, then goes back to normal */}
+        <ProgressButton
           type="button"
           onClick={onReset}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary-fg transition-colors hover:bg-primary-hover"
+          pending={armed && busy}
+          className="inline-flex h-11 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary-fg transition-colors hover:bg-primary-hover"
         >
-          <UploadIcon width={16} height={16} />
-          New photo
-        </button>
+          {/* icon and label kept in one row inside the button */}
+          <span className="inline-flex items-center gap-1.5">
+            <UploadIcon width={16} height={16} />
+            New photo
+          </span>
+        </ProgressButton>
       </div>
     </div>
   );

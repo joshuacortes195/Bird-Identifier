@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* interaction kit: press, reveals, sliders, skeletons, pills */
+@import "./ui/motion.css";
 
 /* ------------------------------------------------------------------ tokens
    Semantic, theme-aware CSS variables. Light is the base; `.dark` on <html>
@@ -34,6 +36,20 @@
   --warn: #fbbf24;
   --danger: #f87171;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.45);
+}
+
+/* the kit's colors, pointed at the tokens above so light and dark both follow */
+:root {
+  /* accent: text selection, highlights, slider fill */
+  --ui-accent: var(--primary);
+  /* ink: main text inside the kit's controls */
+  --ui-ink: var(--fg);
+  /* danger: hold to confirm fill */
+  --ui-danger: var(--danger);
+  /* pill: the picked tab or segment background, a quiet tint */
+  --ui-pill: var(--surface-2);
+  /* muted: hints and quiet text inside the kit */
+  --ui-muted: var(--muted);
 }
 
 @theme inline {

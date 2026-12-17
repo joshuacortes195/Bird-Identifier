@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { MoonIcon, SunIcon } from "../icons";
+import { IconSwap } from "../ui";
 
 type Theme = "light" | "dark";
 
@@ -28,7 +29,10 @@ export function ThemeToggle() {
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
     >
-      {theme === "dark" ? <SunIcon width={20} height={20} /> : <MoonIcon width={20} height={20} />}
+      {/* sun and moon cross fade when the theme flips */}
+      <IconSwap swapKey={theme}>
+        {theme === "dark" ? <SunIcon width={20} height={20} /> : <MoonIcon width={20} height={20} />}
+      </IconSwap>
     </button>
   );
 }

@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { UploadIcon } from "../icons";
+import { ProgressButton } from "../ui";
 
 interface DropzoneProps {
   onSelect: (file: File) => void;
@@ -40,7 +41,7 @@ export function Dropzone({ onSelect, disabled }: DropzoneProps) {
         if (!disabled) handleFiles(e.dataTransfer.files);
       }}
       className={[
-        "rounded-2xl border-2 border-dashed bg-surface p-8 text-center transition-colors sm:p-12",
+        "reveal-mask rounded-2xl border-2 border-dashed bg-surface p-8 text-center transition-colors sm:p-12",
         dragging ? "border-primary bg-surface-2" : "border-border",
         disabled ? "opacity-60" : "",
       ].join(" ")}
@@ -55,15 +56,21 @@ export function Dropzone({ onSelect, disabled }: DropzoneProps) {
       </p>
 
       <div className="mt-6 flex justify-center">
-        <button
+        {/* the button fills while the photo is being read, and it pulls toward the cursor on desktop */}
+        <ProgressButton
           type="button"
+          data-magnetic
+          pending={disabled}
           disabled={disabled}
           onClick={() => fileInput.current?.click()}
           className="inline-flex h-12 min-w-44 items-center justify-center gap-2 rounded-xl bg-primary px-5 font-medium text-primary-fg transition-colors hover:bg-primary-hover disabled:cursor-not-allowed"
         >
-          <UploadIcon width={20} height={20} />
-          Choose photo
-        </button>
+          {/* icon and label kept in one row inside the button */}
+          <span className="inline-flex items-center gap-2">
+            <UploadIcon width={20} height={20} />
+            Choose photo
+          </span>
+        </ProgressButton>
       </div>
 
       {hint && (

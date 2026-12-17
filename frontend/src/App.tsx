@@ -66,6 +66,8 @@ export default function App() {
                   sizeLabel={formatBytes(p.prepared.blob.size)}
                   downscaled={p.prepared.downscaled}
                   onReset={p.reset}
+                  // the new photo button fills while the model is running
+                  busy={p.status === "loading"}
                 />
               )}
             </div>
