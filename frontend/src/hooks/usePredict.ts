@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { ApiError, predict } from "../api/client";
+import { ApiError, predictWithWake } from "../api/client";
 import type { PredictResponse } from "../api/types";
 import { prepareImage, type PreparedImage } from "../lib/image";
 
@@ -20,6 +20,8 @@ export function usePredict({ topK = 5, onIdentified }: UsePredictOptions = {}) {
   const [prepared, setPrepared] = useState<PreparedImage | null>(null);
   const [result, setResult] = useState<PredictResponse | null>(null);
   const [error, setError] = useState<PredictError | null>(null);
+  // true while the server is still waking up from a cold start
+  const [waking, setWaking] = useState(false);
 
   const abortRef = useRef<AbortController | null>(null);
   const preparedRef = useRef<PreparedImage | null>(null);
@@ -35,6 +37,7 @@ export function usePredict({ topK = 5, onIdentified }: UsePredictOptions = {}) {
       abortRef.current?.abort();
       setError(null);
       setResult(null);
+      setWaking(false);
       setStatus("preparing");
 
       let prep: PreparedImage;
@@ -51,7 +54,10 @@ export function usePredict({ topK = 5, onIdentified }: UsePredictOptions = {}) {
       abortRef.current = ctrl;
       setStatus("loading");
       try {
-        const res = await predict(prep.blob, { topK, signal: ctrl.signal });
+        // retries through a cold start and flips waking on the first 503 or network error
+        const res = await predictWithWake(prep.blob, { topK, signal: ctrl.signal }, () =>
+          setWaking(true),
+        );
         setResult(res);
         setStatus("success");
         onIdentified?.(res, prep);
@@ -63,6 +69,9 @@ export function usePredict({ topK = 5, onIdentified }: UsePredictOptions = {}) {
             : { code: "unknown", message: "Something went wrong. Please try again." };
         setError({ code, message });
         setStatus("error");
+      } finally {
+        // a newer request owns the flag now, so only clear it when this one wasn't aborted
+        if (!ctrl.signal.aborted) setWaking(false);
       }
     },
     [topK, onIdentified, swapPrepared],
@@ -73,6 +82,7 @@ export function usePredict({ topK = 5, onIdentified }: UsePredictOptions = {}) {
     swapPrepared(null);
     setResult(null);
     setError(null);
+    setWaking(false);
     setStatus("idle");
   }, [swapPrepared]);
 
@@ -81,6 +91,7 @@ export function usePredict({ topK = 5, onIdentified }: UsePredictOptions = {}) {
     prepared,
     result,
     error,
+    waking,
     selectFile,
     reset,
   };

@@ -25,9 +25,7 @@ def _overconfident_logits(n=400, c=10, seed=0):
 def test_apply_temperature_preserves_argmax():
     logits, _ = _overconfident_logits()
     for temp in (0.5, 2.0, 4.0):
-        assert np.array_equal(
-            logits.argmax(1), apply_temperature(logits, temp).argmax(1)
-        )
+        assert np.array_equal(logits.argmax(1), apply_temperature(logits, temp).argmax(1))
 
 
 def test_fit_temperature_minimizes_nll():

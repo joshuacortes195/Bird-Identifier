@@ -36,10 +36,18 @@ export function ImagePreview({
         />
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-1">
-        <p className="min-w-0 truncate text-xs text-muted">
-          <span className="text-fg">{filename}</span> · {sizeLabel}
-          {downscaled && " · downscaled for upload"}
+      {/* one row, the name shrinks and the button stays put */}
+      <div className="mt-3 flex items-center justify-between gap-3 px-1">
+        {/* filename cuts with an ellipsis, the size stays whole on the right */}
+        <p className="flex min-w-0 flex-1 text-xs text-muted">
+          <span className="min-w-0 truncate text-fg" title={filename}>
+            {filename}
+          </span>
+          <span className="shrink-0">
+            {" · "}
+            {sizeLabel}
+            {downscaled && " · downscaled for upload"}
+          </span>
         </p>
 
         {/* fills while the model runs on this photo, then goes back to normal */}
@@ -47,7 +55,7 @@ export function ImagePreview({
           type="button"
           onClick={onReset}
           pending={armed && busy}
-          className="inline-flex h-11 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary-fg transition-colors hover:bg-primary-hover"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary-fg transition-colors hover:bg-primary-hover"
         >
           {/* icon and label kept in one row inside the button */}
           <span className="inline-flex items-center gap-1.5">

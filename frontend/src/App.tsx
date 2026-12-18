@@ -57,8 +57,9 @@ export default function App() {
         ) : (
           // Mobile stacks in DOM order (image, best match, other possibilities);
           // desktop places image + runner-ups in the left column, results on the right.
-          <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
-            <div className="lg:col-start-1 lg:row-start-1">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
+            {/* min-w-0 stops a wide child from pushing the grid past the phone width */}
+            <div className="min-w-0 lg:col-start-1 lg:row-start-1">
               {p.prepared && (
                 <ImagePreview
                   previewUrl={p.prepared.previewUrl}
@@ -72,8 +73,9 @@ export default function App() {
               )}
             </div>
 
-            <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-              {p.status === "loading" && <LoadingState onCancel={p.reset} />}
+            {/* results column, right side on desktop */}
+            <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+              {p.status === "loading" && <LoadingState onCancel={p.reset} waking={p.waking} />}
               {p.status === "error" && p.error && (
                 <ErrorState code={p.error.code} message={p.error.message} onRetry={p.reset} />
               )}
@@ -81,7 +83,7 @@ export default function App() {
             </div>
 
             {p.status === "success" && p.result && (
-              <div className="lg:col-start-1 lg:row-start-2 lg:self-start">
+              <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">
                 <OtherPredictions predictions={p.result.predictions.slice(1)} />
               </div>
             )}

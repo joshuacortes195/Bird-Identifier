@@ -38,6 +38,7 @@ export function SpeciesInfo({ commonName }: { commonName: string }) {
 
           {/* wikipedia link and where the data came from */}
           <div className="flex flex-wrap items-center justify-between gap-2">
+            {/* wikipedia link, 44px tall tap target */}
             <a
               href={info.url}
               target="_blank"

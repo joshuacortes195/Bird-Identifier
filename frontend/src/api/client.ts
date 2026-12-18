@@ -64,6 +64,51 @@ export async function predict(file: Blob, opts: PredictOptions = {}): Promise<Pr
   return (await res.json()) as PredictResponse;
 }
 
+// waits before each retry while the free server wakes up (5s, 10s, 15s)
+export const WAKE_RETRY_DELAYS_MS = [5000, 10000, 15000];
+
+// true when the failure looks like a cold start: a 503, or a network error
+// (the sleeping server sends no CORS headers, so the browser reports it as one)
+export function isWakingError(err: unknown): boolean {
+  return err instanceof ApiError && (err.status === 503 || err.code === "network_error");
+}
+
+// sleeps for ms, but rejects with AbortError right away if the signal fires
+function wait(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const abortErr = () => new DOMException("Aborted", "AbortError");
+    if (signal?.aborted) return reject(abortErr());
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    function onAbort() {
+      clearTimeout(timer);
+      reject(abortErr());
+    }
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+// predict, but keeps trying through a cold start. onWaking fires on the first
+// waking-style failure so the UI can say the server is waking up.
+export async function predictWithWake(
+  file: Blob,
+  opts: PredictOptions = {},
+  onWaking?: () => void,
+): Promise<PredictResponse> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await predict(file, opts);
+    } catch (err) {
+      // real errors, aborts, or no retries left go straight back to the caller
+      if (!isWakingError(err) || attempt >= WAKE_RETRY_DELAYS_MS.length) throw err;
+      onWaking?.();
+      await wait(WAKE_RETRY_DELAYS_MS[attempt], opts.signal);
+    }
+  }
+}
+
 export async function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
   const res = await fetch(`${API_BASE}/health`, { signal });
   if (!res.ok) throw await parseError(res);

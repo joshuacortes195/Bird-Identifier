@@ -6,7 +6,13 @@ const EXPECTED_SECONDS = 30;
 /** Waiting screen shown while the model runs. The API is hosted on a free CPU tier, so a
  *  request takes ~30 s (and longer on a cold start), so we set expectations clearly and keep
  *  a live timer + progress bar so it never feels frozen. */
-export function LoadingState({ onCancel }: { onCancel?: () => void }) {
+export function LoadingState({
+  onCancel,
+  waking = false,
+}: {
+  onCancel?: () => void;
+  waking?: boolean;
+}) {
   const [elapsed, setElapsed] = useState(0);
 
   useEffect(() => {
@@ -29,7 +35,10 @@ export function LoadingState({ onCancel }: { onCancel?: () => void }) {
       </span>
       <h3 className="font-serif text-lg font-semibold tracking-tight">Identifying your bird…</h3>
       <p className="mx-auto mt-2 max-w-sm text-sm text-muted">
-        {overtime
+        {/* cold start message wins over the normal wait copy */}
+        {waking
+          ? "Waking up the server, this can take up to a minute..."
+          : overtime
           ? "Almost there — the free server may be waking up from sleep. Hang tight, this only happens on the first request."
           : "This is a large, powerful AI model running on a free hosting plan, so it can take about 30 seconds. Please stand by."}
       </p>
