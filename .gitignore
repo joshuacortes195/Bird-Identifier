@@ -48,3 +48,6 @@ frontend/.vite/
 Thumbs.db
 .idea/
 *.swp
+
+# has nabirds photos in it, so it stays off github
+results/gradcam_samples.png

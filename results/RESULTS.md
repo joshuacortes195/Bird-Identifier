@@ -26,7 +26,7 @@ All numbers below are from **real runs** on the training box (RTX 3060, 12 GB).
   cuts it to **0.037** — a 3.6× improvement, accuracy unchanged. See `calibration.md`.
   Measured on the full-precision model and not applied in the live app, which serves INT8.
 - **INT8 accuracy:** not measured yet. `scripts/measure_int8.py` measures it.
-- **Interpretability:** Grad-CAM overlays (`gradcam_samples.png`) confirm the model
+- **Interpretability:** Grad-CAM overlays (`scripts/evaluate.py` makes them, they show NABirds photos so they aren't in the repo) confirm the model
   attends to the bird, not background; confusion matrix + reliability diagram included.
 
 ## Files
