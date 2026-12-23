@@ -105,6 +105,33 @@ body {
   }
 }
 
+/* the entrance: sky and flock behind the page, the landing bird in front */
+.flock-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.flock-back {
+  z-index: -1;
+}
+.flock-front {
+  z-index: 50;
+}
+/* the page fades up through the mist, the header is there from the start */
+.flock main,
+.flock footer {
+  opacity: var(--flock-page, 1);
+}
+/* the logo tile waits empty for its bird, and dips when it lands */
+.flock [data-perch] {
+  translate: 0 var(--flock-dip, 0);
+}
+.flock [data-perch] svg {
+  opacity: var(--flock-logo, 1);
+}
+
 /* Confidence bar fill grows in; disabled under reduced-motion by the rule above. */
 @keyframes grow-in {
   from {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { getHealth } from "./api/client";
 import type { PredictResponse } from "./api/types";
 import { Dropzone } from "./components/Dropzone";
@@ -11,12 +11,21 @@ import { ResultsPanel } from "./components/ResultsPanel";
 import { SamplePhotos } from "./components/SamplePhotos";
 import { ErrorState, LoadingState } from "./components/States";
 import { usePredict } from "./hooks/usePredict";
+import { shouldEnter } from "./lib/entrance";
+import { flockIn } from "./lib/flock";
 import { formatBytes, type PreparedImage } from "./lib/image";
 
 const HISTORY_LIMIT = 8;
 
 export default function App() {
   const [recents, setRecents] = useState<RecentItem[]>([]);
+  // the flock flies on the first visit of a session, worked out once
+  const [enter] = useState(shouldEnter);
+
+  // plays over the page while everything underneath loads and works like normal
+  useLayoutEffect(() => {
+    if (enter) return flockIn();
+  }, [enter]);
 
   // wakes the free server as soon as the page opens, so it's booting while you pick a photo
   useEffect(() => {
