@@ -112,7 +112,9 @@ def main(cfg: DictConfig) -> None:
         f"- Test MCE: {before.mce:.4f} → {after.mce:.4f}\n"
         f"- Over-confident before: {before.overconfident}; after: {after.overconfident}\n\n"
         "Temperature scaling is a post-hoc, accuracy-preserving fix (it only rescales "
-        "logits, so top-1/top-5 are unchanged). Apply T at serving time before softmax.\n",
+        "logits, so top-1/top-5 are unchanged). This T was fit on the full-precision checkpoint. "
+        "The live app serves the INT8 model, so it needs its own T and does not use this one "
+        "(see `scripts/measure_int8.py`).\n",
         encoding="utf-8",
     )
     log.info("Test ECE %.4f -> %.4f (T=%.3f). Wrote %s", before.ece, after.ece, temperature, out)

@@ -5,4 +5,4 @@
 - Test MCE: 0.1733 → 0.1578
 - Over-confident before: False; after: True
 
-Temperature scaling is a post-hoc, accuracy-preserving fix (it only rescales logits, so top-1/top-5 are unchanged). Apply T at serving time before softmax.
+Temperature scaling is a post-hoc, accuracy-preserving fix (it only rescales logits, so top-1/top-5 are unchanged). This T was fit on the full-precision checkpoint. The live app serves the INT8 model, so it needs its own T and does not use this one (see `scripts/measure_int8.py`).

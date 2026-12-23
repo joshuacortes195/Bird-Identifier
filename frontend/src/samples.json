@@ -1,0 +1,38 @@
+[
+  {
+    "file": "painted-bunting.jpg",
+    "name": "Painted Bunting",
+    "credit": "Kenny Seals/USFWS",
+    "license": "Public domain (US government work)",
+    "source": "https://commons.wikimedia.org/wiki/File:Painted_Bunting_(54571342529).jpg"
+  },
+  {
+    "file": "northern-cardinal.jpg",
+    "name": "Northern Cardinal",
+    "credit": "Grayson Smith/USFWS",
+    "license": "Public domain (US government work)",
+    "source": "https://commons.wikimedia.org/wiki/File:Northern_Cardinal_(48934798463).jpg"
+  },
+  {
+    "file": "bald-eagle.jpg",
+    "name": "Bald Eagle",
+    "credit": "Courtney Celley/USFWS",
+    "license": "Public domain (US government work)",
+    "source": "https://commons.wikimedia.org/wiki/File:Bald_eagle_(54208337446).jpg"
+  },
+  {
+    "file": "cedar-waxwing.jpg",
+    "name": "Cedar Waxwing",
+    "credit": "Grayson Smith/USFWS",
+    "license": "Public domain (US government work)",
+    "source": "https://commons.wikimedia.org/wiki/File:Cedar_Waxwing_(48935535257).jpg"
+  },
+  {
+    "file": "great-blue-heron.jpg",
+    "name": "Great Blue Heron",
+    "note": "hard one",
+    "credit": "Courtney Celley/USFWS",
+    "license": "Public domain (US government work)",
+    "source": "https://commons.wikimedia.org/wiki/File:Great_Blue_Heron_(48522491912).jpg"
+  }
+]

@@ -24,6 +24,8 @@ All numbers below are from **real runs** on the training box (RTX 3060, 12 GB).
 - Best epoch selected by EMA val top-1.
 - **Calibration:** raw test ECE 0.134. **Temperature scaling** (T=0.717, fit on val)
   cuts it to **0.037** — a 3.6× improvement, accuracy unchanged. See `calibration.md`.
+  Measured on the full-precision model and not applied in the live app, which serves INT8.
+- **INT8 accuracy:** not measured yet. `scripts/measure_int8.py` measures it.
 - **Interpretability:** Grad-CAM overlays (`gradcam_samples.png`) confirm the model
   attends to the bird, not background; confusion matrix + reliability diagram included.
 
@@ -40,7 +42,9 @@ All numbers below are from **real runs** on the training box (RTX 3060, 12 GB).
 ```bash
 python scripts/download_data.py --dataset nabirds
 python scripts/train.py data=nabirds model=convnextv2_base train=baseline
-python scripts/evaluate.py --dataset nabirds --split test
+python scripts/evaluate.py +checkpoint=outputs/checkpoints/<run>/best.pt data=nabirds model=convnextv2_base
+python scripts/export.py +checkpoint=outputs/checkpoints/<run>/best.pt data=nabirds model=convnextv2_base
+python scripts/measure_int8.py
 ```
 
 ## Optimization (Phase 8) — real CPU benchmark, batch=1
@@ -64,7 +68,7 @@ constraint. Artifacts: `outputs/serving/{model.onnx, model.int8.onnx}` (git-igno
 
 FastAPI (`POST /predict` multipart, `GET /health`) loads the ONNX model once at startup;
 preprocessing is pure NumPy (torch-free serving image). Validated on random NABirds test
-images: **6/8 top-1** (matches 89% test acc); the 2 misses had the true species as the #2
+images: **6/8 top-1** (only 8 photos, too few to confirm the 89% test acc); the 2 misses had the true species as the #2
 prediction (Cordilleran vs Least Flycatcher; Cassin's vs Plumbeous Vireo — genuinely hard
 pairs). Note: scientific names are `null` (NABirds has none) — a common→scientific mapping
 is a small follow-up.

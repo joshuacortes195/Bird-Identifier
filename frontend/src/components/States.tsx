@@ -40,7 +40,7 @@ export function LoadingState({
           ? "Waking up the server, this can take up to a minute..."
           : overtime
           ? "Almost there — the free server may be waking up from sleep. Hang tight, this only happens on the first request."
-          : "This is a large, powerful AI model running on a free hosting plan, so it can take about 30 seconds. Please stand by."}
+          : "The model runs on a free hosting plan, so it can take about 30 seconds. Please stand by."}
       </p>
 
       <div className="mx-auto mt-5 max-w-xs">

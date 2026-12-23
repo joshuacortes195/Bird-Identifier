@@ -139,6 +139,7 @@ class OnnxPredictor:
     def predict(self, img: Image.Image, top_k: int = 5) -> list[Prediction]:
         x = preprocess(img, self.pre)
         logits = self._session.run(None, {self._input_name: x})[0][0]
+        # raw scores on purpose, the saved temperature was fit on the full size model, not this int8 one
         return _rank(_softmax(logits), self.taxonomy, top_k)
 
     @property

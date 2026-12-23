@@ -1,12 +1,12 @@
 # Bird Identifier — Fine-Grained Species Classification, End-to-End
 
-**A production-style machine-learning system that identifies 555 North American bird
-species from a single photo — spanning the full lifecycle from raw data to a live,
+**A production-style machine-learning system that sorts North American birds into
+555 visual categories (about 400 species) from a single photo, spanning the full lifecycle from raw data to a live,
 publicly deployed web app.**
 
 - **Live demo:** <https://bird-identifier-zeta.vercel.app/>
 - **Source:** <https://github.com/joshuacortes195/Bird-Identifier>
-- **Model:** ConvNeXt-V2-Base fine-tuned on NABirds · **89.0% top-1 / 98.8% top-5**
+- **Model:** ConvNeXt-V2-Base fine-tuned on NABirds · **89.0% top-1 / 98.8% top-5** (full precision, the live INT8 model's accuracy has not been measured yet)
 - **Stack:** PyTorch · timm · ONNX Runtime · FastAPI · React/TypeScript · Docker · Render · Vercel
 
 ---
@@ -40,8 +40,8 @@ image, and receives:
 1. **A ranked identification** — the best-match species with a confidence score, plus a
    "other possibilities" shortlist (top-5), because fine-grained mistakes are usually a
    near-miss between two similar species.
-2. **A calibrated confidence** — when the model is unsure, the UI honestly says so rather
-   than presenting a confident wrong answer.
+2. **A low-confidence warning**: when the top score is under 35%, the UI says the model is
+   unsure. The score is the raw model output, temperature scaling is not applied live.
 3. **Live reference enrichment** — a Wikipedia summary of the species and its **IUCN Red List
    conservation status** rendered on a Least-Concern → Extinct spectrum, fetched live from
    Wikipedia + Wikidata (real, cited data — never fabricated), with a "Learn more" link to
@@ -82,7 +82,7 @@ flowchart LR
     subgraph API["FastAPI service (Docker on Render)"]
         Val[Validate: size cap, content-type,<br/>decompression-bomb guard] --> Pre[Preprocess: resize→crop→normalize<br/>NumPy + Pillow, torch-free]
         Pre --> ORT[ONNX Runtime<br/>ConvNeXt-V2 inference]
-        ORT --> Rank[Softmax → top-k + calibration]
+        ORT --> Rank[Softmax → top-k]
     end
     subgraph Ext["Public data (browser-side)"]
         Wiki[Wikipedia REST]
@@ -140,10 +140,12 @@ NABirds encodes exactly this with **555 visual categories**.
 | **ECE after temperature scaling** | **0.037** |
 
 ### 5.5 Trustworthy-ML work
-- **Calibration:** raw softmax confidences were over-confident (ECE 0.134). A single
+- **Calibration:** raw softmax confidences were under-confident (mean confidence 0.756
+  against 0.890 accuracy, ECE 0.134). A single
   **temperature parameter** (T = 0.717) fit on the validation set by minimizing NLL
   (Guo et al. 2017) cut ECE to **0.037 — a 3.6× improvement with zero accuracy change**.
-  A reliability diagram documents the before/after.
+  A reliability diagram shows the raw model. This was measured on the full-precision model.
+  The live app serves the INT8 model, so it does not apply this temperature.
 - **Interpretability:** **Grad-CAM** overlays confirm the model attends to the bird (not the
   background), which is the correct behavior and evidence against "clever Hans" shortcuts.
 - **Error analysis:** the pipeline surfaces the worst-performing classes and the most-confused
@@ -270,7 +272,7 @@ A dedicated security audit was performed against the running deployment and reme
 
 ## 12. Résumé-ready bullets
 
-- Built and deployed an end-to-end fine-grained image classifier (555 bird species,
+- Built and deployed an end-to-end fine-grained image classifier (555 visual categories,
   **89% top-1 / 98.8% top-5**) covering data, training, evaluation, optimization, serving,
   and a live web app.
 - Fine-tuned **ConvNeXt-V2-Base** (88M params) with Mixup/CutMix, EMA, label smoothing, and

@@ -8,6 +8,7 @@ import { ImagePreview } from "./components/ImagePreview";
 import { OtherPredictions } from "./components/OtherPredictions";
 import { RecentUploads, type RecentItem } from "./components/RecentUploads";
 import { ResultsPanel } from "./components/ResultsPanel";
+import { SamplePhotos } from "./components/SamplePhotos";
 import { ErrorState, LoadingState } from "./components/States";
 import { usePredict } from "./hooks/usePredict";
 import { formatBytes, type PreparedImage } from "./lib/image";
@@ -52,6 +53,8 @@ export default function App() {
         {!hasImage ? (
           <div className="pt-4">
             <Dropzone onSelect={p.selectFile} disabled={p.status === "preparing"} />
+            {/* birds to try when you don't have your own photo */}
+            <SamplePhotos onSelect={p.selectFile} disabled={p.status === "preparing"} />
             <RecentUploads items={recents} onSelect={p.selectFile} />
           </div>
         ) : (

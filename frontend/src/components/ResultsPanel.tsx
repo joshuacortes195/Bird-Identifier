@@ -16,8 +16,8 @@ export function ResultsPanel({ result }: { result: PredictResponse }) {
           <AlertIcon width={18} height={18} className="mt-0.5 shrink-0 text-warn" />
           <p className="text-muted">
             <span className="font-medium text-fg">Not very confident.</span> This bird may be
-            outside the model's 555 species, or the photo is hard (distance, blur, pose). Treat the
-            guesses below as a shortlist.
+            outside the roughly 400 species the model knows, or the photo is hard (distance, blur,
+            pose). Treat the guesses as a shortlist.
           </p>
         </div>
       )}
@@ -46,7 +46,7 @@ export function ResultsPanel({ result }: { result: PredictResponse }) {
       <SpeciesInfo commonName={top.common_name} />
 
       <p className="px-1 text-center text-xs text-muted">
-        {result.model.name} · {result.model.backend} · {result.model.num_classes} species ·{" "}
+        {result.model.name} · {result.model.backend} · {result.model.num_classes} categories ·{" "}
         {result.inference_ms.toFixed(0)} ms
       </p>
     </div>

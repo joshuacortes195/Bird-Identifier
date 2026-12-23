@@ -1,7 +1,7 @@
 # Bird Identifier — web app (Phase 10)
 
 Cross-device React app: upload a bird photo (file, drag-and-drop, or phone camera) and get
-top-k species with confidence, scientific names, and a Grad-CAM "what did it see?" overlay.
+the top matches with confidence, a Wikipedia summary and the conservation status.
 Talks to the FastAPI inference service (see `../docs/API.md`).
 
 **Stack:** React 19 · TypeScript (strict) · Vite 6 · Tailwind CSS 4. Fully typed API client,
@@ -38,8 +38,9 @@ npm run preview     # serve the production build locally
 |------|---------|
 | `src/api/` | Typed client (`client.ts`) + contract types (`types.ts`) mirroring the API. |
 | `src/lib/image.ts` | Client-side downscale/compress before upload; HEIC passthrough. |
-| `src/hooks/usePredict.ts` | Upload → predict state machine (abortable) + on-demand Grad-CAM. |
-| `src/components/` | Dropzone, ImagePreview (+ attention overlay), ResultsPanel, states, theme toggle. |
+| `src/samples.json` | The sample birds under the upload box. Photos and how to swap them: `public/samples/CREDITS.md`. |
+| `src/hooks/usePredict.ts` | Upload → predict state machine (abortable). |
+| `src/components/` | Dropzone, SamplePhotos, ImagePreview, ResultsPanel, states, theme toggle. |
 | `src/icons/` | Inline SVG icons (no emoji, no raster). |
 | `src/index.css` | Tailwind v4 theme tokens (light/dark), reduced-motion, focus styles. |
 
