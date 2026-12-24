@@ -93,6 +93,11 @@ export function runEntrance({ ms, draw, clean, hidden }: Entrance) {
     window.addEventListener(name, skip, { capture: true, passive: true }),
   );
   document.addEventListener("visibilitychange", stop);
-  raf = requestAnimationFrame(frame);
+  // the page gets its first paint and its handlers before any drawing starts
+  raf = requestAnimationFrame(() => {
+    setTimeout(() => {
+      if (!over) raf = requestAnimationFrame(frame);
+    });
+  });
   return stop;
 }

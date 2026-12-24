@@ -346,35 +346,46 @@ export function flockIn() {
   const icon = tile?.querySelector("svg");
   // the icon's own body line, its second path
   const line = icon?.querySelectorAll("path")[1];
+  if (!tile || !icon || !line) return () => {};
   const back = document.createElement("canvas");
   const front = document.createElement("canvas");
-  const sky = back.getContext("2d");
-  const air = front.getContext("2d");
-  if (!tile || !icon || !line || !sky || !air || window.scrollY > 10) return () => {};
-
-  // the logo bird's outline in the icon's 24 by 24 box
-  const total = line.getTotalLength();
-  const perched = resample(
-    Array.from({ length: 80 }, (_, i): Pt => {
-      const p = line.getPointAtLength((i / 79) * total);
-      return [p.x, p.y];
-    }),
-    POINTS,
-  );
-  const body = resample(round(BODY), POINTS);
-  const flock = makeFlock();
   const look = SKIES[root.classList.contains("dark") ? "dark" : "light"];
-  // the icon's color, asked for through a canvas pixel so any way of writing it works
-  sky.fillStyle = getComputedStyle(tile).color;
-  sky.fillRect(0, 0, 1, 1);
-  const perchColor = Array.from(sky.getImageData(0, 0, 1, 1).data.slice(0, 3)) as Rgb;
 
   // the sky and the flock go behind the page, only the bird that lands is in front. nothing can click or read them
   back.className = "flock-canvas flock-back";
   front.className = "flock-canvas flock-front";
   for (const c of [back, front]) c.setAttribute("aria-hidden", "true");
+  // the sky and the low sun are plain css, so the first paint doesn't wait on any drawing
+  const { top, mid, low, sun } = look;
+  back.style.background = `radial-gradient(circle 55vmax at 72% 80%, ${css(sun, 0.95)}, ${css(sun, 0.5)} 18%, ${css(sun, 0)}), linear-gradient(${css(top)}, ${css(mid)} 50%, ${css(low)} 82%, ${css(mid)})`;
   document.body.append(back, front);
   root.classList.add("flock");
+
+  // everything the drawing needs, worked out after the page is up
+  const flock = makeFlock();
+  let sky: CanvasRenderingContext2D | null = null;
+  let air: CanvasRenderingContext2D | null = null;
+  let body: Pt[] = [];
+  let perched: Pt[] = [];
+  let perchColor: Rgb = [255, 255, 255];
+  function setUp() {
+    sky = back.getContext("2d");
+    air = front.getContext("2d");
+    if (!sky || !air || !line || !tile || window.scrollY > 10) throw new Error("no place to land");
+    // the logo bird's outline in the icon's 24 by 24 box
+    const total = line.getTotalLength();
+    perched = resample(
+      Array.from({ length: 80 }, (_, i): Pt => {
+        const p = line.getPointAtLength((i / 79) * total);
+        return [p.x, p.y];
+      }),
+      POINTS,
+    );
+    body = resample(round(BODY), POINTS);
+    // the icon's color, the bird turns this as it lands
+    const color = getComputedStyle(tile).color.match(/[\d.]+/g);
+    if (color) perchColor = color.slice(0, 3).map(Number) as Rgb;
+  }
 
   let clock = 0;
   let shown = 0;
@@ -382,6 +393,7 @@ export function flockIn() {
   let beat = 0.6;
 
   function draw(t: number, dt: number) {
+    if (!body.length) setUp();
     if (!sky || !air || !icon) return;
     clock += dt;
     const w = window.innerWidth;
@@ -398,26 +410,10 @@ export function flockIn() {
     }
     const part = (from: number, to: number) => clamp((t - from) / (to - from));
 
-    // the sky, it thins out until it's just the page color
+    // the sky thins out until it's just the page color, and takes the flock with it
     const day = 1 - smooth(part(0.42, 0.9));
+    back.style.opacity = day.toFixed(3);
     if (day > 0) {
-      sky.globalAlpha = day;
-      const g = sky.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, css(look.top));
-      g.addColorStop(0.5, css(look.mid));
-      g.addColorStop(0.82, css(look.low));
-      g.addColorStop(1, css(look.mid));
-      sky.fillStyle = g;
-      sky.fillRect(0, 0, w, h);
-      // low sun, a wide soft glow that comes up a little
-      const sx = w * 0.72;
-      const sy = h * (0.84 - 0.06 * t);
-      const s = sky.createRadialGradient(sx, sy, 0, sx, sy, Math.max(w, h) * 0.55);
-      s.addColorStop(0, css(look.sun, 0.95));
-      s.addColorStop(0.18, css(look.sun, 0.5));
-      s.addColorStop(1, css(look.sun, 0));
-      sky.fillStyle = s;
-      sky.fillRect(0, 0, w, h);
       // three ridges in the mist, the near one slides the most
       for (let i = 0; i < 3; i++) {
         const base = h * (0.8 + i * 0.065);
@@ -438,7 +434,6 @@ export function flockIn() {
         sky.fillStyle = m;
         sky.fill();
       }
-      sky.globalAlpha = 1;
     }
 
     // the flock, everyone heading left at their own depth
@@ -446,8 +441,7 @@ export function flockIn() {
     for (const b of flock) {
             const x = w * b.x - b.speed * span * t - (1 - b.depth) * 0.1 * w;
       const size = b.size * clamp(span, 620, 1300);
-      const alpha = b.depth > 0.8 ? 1 : Math.min(1, day * 1.3);
-      if (alpha <= 0 || x < -size * 1.5 || x > w + size * 1.5) continue;
+      if (day <= 0 || x < -size * 1.5 || x > w + size * 1.5) continue;
       // a few beats, then a short glide, everyone on their own time
       const power = 0.25 + 0.75 * smooth(clamp(0.5 + 1.6 * Math.sin(clock * 2.1 + b.rest)));
       const own = clock * b.rate * 6.283 + b.phase;
@@ -469,9 +463,7 @@ export function flockIn() {
         perch: 0,
         feathers: b.depth > 0.8,
       };
-      sky.globalAlpha = alpha;
       drawBird(sky, pose, body, null, css(color), css(blend(color, look.mid, 0.3)));
-      sky.globalAlpha = 1;
     }
 
     // the one that turns back: comes in with the others, swings round past the logo and lands on it
@@ -537,13 +529,6 @@ export function flockIn() {
     for (const name of ["page", "logo", "dip"]) root.style.removeProperty(`--flock-${name}`);
   }
 
-  // the first frame goes up before the page paints, so the page never shows and then hides
-  try {
-    draw(0, 0);
-  } catch {
-    clean();
-    return () => {};
-  }
   return runEntrance({
     ms: MS,
     draw,

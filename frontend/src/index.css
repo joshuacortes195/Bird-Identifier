@@ -122,14 +122,14 @@ body {
 /* the page fades up through the mist, the header is there from the start */
 .flock main,
 .flock footer {
-  opacity: var(--flock-page, 1);
+  opacity: var(--flock-page, 0);
 }
 /* the logo tile waits empty for its bird, and dips when it lands */
 .flock [data-perch] {
   translate: 0 var(--flock-dip, 0);
 }
 .flock [data-perch] svg {
-  opacity: var(--flock-logo, 1);
+  opacity: var(--flock-logo, 0);
 }
 
 /* Confidence bar fill grows in; disabled under reduced-motion by the rule above. */
